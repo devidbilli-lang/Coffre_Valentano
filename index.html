@@ -227,6 +227,10 @@ tbody tr:hover{background:#eef3f8;}
 .fg input,.fg textarea,.note-inp-wrap input,.modal-note-item input,.sic-login-card input{border-color:var(--border);}
 .dropdown-list{border:1px solid var(--border);}
 .dropdown-item:hover{background:#eef3f8;}
+/* righe della tabella più compatte, pillole dei valori più larghe */
+#tb td{padding:3px 6px;line-height:1.25;}
+#tb .btn-edit{padding:2px 8px;font-size:13px;}
+.cl-val,.badge{min-width:58px;padding:3px 14px;line-height:16px;}
 </style>
 </head>
 <body>
@@ -801,7 +805,7 @@ function filtra(){
       if(col==='Data'){td.textContent=dStr;}
       else if(col==='Totale'){td.className='td-tot';td.innerHTML='<span class="badge">'+fmtNum(val)+'</span>';}
       else if(isNoteLibere(col)){td.className='td-note-lib';td.textContent=String(val||'');}
-      else if(col==='Articolo'){var coll=artCollMap[String(val)]||'';var desc=artDescMap[String(val)]||'';td.style.maxWidth='160px';td.style.minWidth='120px';td.innerHTML=String(val)+(desc?'<br><span style="color:var(--text-muted);font-size:11px;">'+desc+'</span>':'')+(coll?'<br><span style="color:#2f5f88;font-size:11px;font-weight:700;">'+coll+'</span>':'');}
+      else if(col==='Articolo'){var coll=artCollMap[String(val)]||'';var desc=artDescMap[String(val)]||'';td.style.maxWidth='160px';td.style.minWidth='120px';td.innerHTML=String(val)+((desc||coll)?'<br>':'')+(desc?'<span style="color:var(--text-muted);font-size:11px;">'+desc+'</span>':'')+(desc&&coll?'<span style="color:var(--text-dim);font-size:11px;"> · </span>':'')+(coll?'<span style="color:#2f5f88;font-size:11px;font-weight:700;">'+coll+'</span>':'');}
       else if(ni.indexOf(i)>=0){var n=parseFloat(val)||0,u=col.toUpperCase();if(n===0){td.className='td-zero';td.textContent='-';}else{var bg=getNoteColor(col);var fg=getNoteFg(u);td.innerHTML='<span class="cl-val" style="background:'+bg+';color:'+fg+';">'+fmtNum(n)+'</span>';}}
       else{td.textContent=String(val);}
       tr.appendChild(td);
