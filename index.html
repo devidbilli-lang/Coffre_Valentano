@@ -144,6 +144,27 @@ tbody tr:hover{background:#eeeeff;}
 .sic-scroll{max-height:260px;overflow-y:auto;}
 .sic-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;}
 @media(max-width:700px){.sic-pwd{grid-template-columns:1fr 1fr;}}
+/* Database anagrafiche */
+.db-tab{padding:8px 16px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:'Montserrat',sans-serif;color:var(--text-muted);}
+.db-tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;}
+.db-wrap{max-height:calc(100vh - 290px);min-height:200px;overflow:auto;border:1.5px solid var(--border);border-radius:12px;margin-top:12px;}
+.db-grid{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;}
+.db-grid thead tr,.db-grid tr,.db-grid th{position:static!important;}
+.db-grid thead th{position:sticky!important;top:0;z-index:3;background:#f5f3ff!important;color:var(--text)!important;font-size:11px!important;text-align:left!important;padding:8px 6px!important;border-bottom:1.5px solid var(--border)!important;}
+.db-grid thead tr.db-filtri th{top:33px;padding:4px 6px!important;}
+.db-grid .db-filtri input{width:100%;box-sizing:border-box;padding:5px 7px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:'Montserrat',sans-serif;}
+.db-grid td{padding:0!important;border-bottom:1px solid var(--border);border-right:1px solid #f1f1f6;white-space:nowrap!important;text-align:left!important;}
+.db-grid td.db-n,.db-grid th.db-n{width:38px;text-align:center!important;color:var(--text-muted);font-size:11px;padding:0 4px!important;}
+.db-c{width:100%;min-width:110px;box-sizing:border-box;border:0;padding:8px 8px;font-size:13px;font-family:'Montserrat',sans-serif;background:transparent;}
+.db-c:focus{outline:2px solid var(--accent);outline-offset:-2px;background:#fff;}
+.db-c[readonly]{color:#555;background:#f3f4f6;cursor:not-allowed;}
+.db-c.db-mod{background:#fef9c3;}
+tr.db-nuova td{background:#ecfdf5;}
+tr.db-elim td{background:#fee2e2;}
+tr.db-elim .db-c{text-decoration:line-through;color:#991b1b;}
+.db-del{background:none;border:none;cursor:pointer;font-size:15px;padding:4px;}
+.db-azioni{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;}
+.db-azioni button:disabled{opacity:0.45;cursor:default;}
 /* Profilo Viewer: sola lettura */
 body.sola-lettura .th-act,body.sola-lettura .td-act,body.sola-lettura #barra-aggiungi{display:none!important;}
 #badge-lettura{display:none;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;background:#e0f2fe;color:#075985;border:1.5px solid #7dd3fc;letter-spacing:0.5px;}
@@ -160,6 +181,26 @@ body.sola-lettura #badge-lettura{display:inline-block;}
     <input type="password" id="sic-pwd" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')sicLogin()"/>
     <button class="btn-primary" id="sic-btn" onclick="sicLogin()">Accedi</button>
     <div class="sic-err" id="sic-err"></div>
+  </div>
+</div>
+<!-- DATABASE ANAGRAFICHE (solo amministratore) -->
+<div class="sic-ov" id="db-ov">
+  <div class="sic-pan" style="max-width:1300px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="font-size:18px;font-weight:900;letter-spacing:1px;">🗂 Database</div>
+      <div id="db-tabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-left:10px;"></div>
+      <div style="flex:1;"></div>
+      <button class="sic-hbtn" style="border:1.5px solid var(--border);color:var(--text-muted);" onclick="chiudiDatabase()">✕ Chiudi</button>
+    </div>
+    <div class="db-azioni" id="db-azioni">
+      <button class="sic-hbtn" style="border:1.5px solid #16a34a;color:#166534;" onclick="dbNuovaRiga()">＋ Riga</button>
+      <button class="sic-hbtn" id="db-annulla" style="border:1.5px solid var(--border);color:var(--text-muted);" onclick="dbAnnulla()">↺ Annulla modifiche</button>
+      <span id="db-info" class="sic-nota" style="margin:0 0 0 6px;"></span>
+      <div style="flex:1;"></div>
+      <span class="sic-nota" style="margin:0;">Puoi incollare righe copiate da Excel · Invio/frecce per spostarti</span>
+      <button class="btn-primary" id="db-salva" style="padding:9px 18px;" onclick="dbSalva()">💾 Salva</button>
+    </div>
+    <div id="db-corpo"></div>
   </div>
 </div>
 <!-- PANNELLO SICUREZZA (solo amministratore) -->
@@ -227,6 +268,7 @@ body.sola-lettura #badge-lettura{display:inline-block;}
     <button id="sync-btn" onclick="syncData()" style="background:none;border:2px solid #61ffa9;color:#000;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;padding:7px 14px;display:flex;align-items:center;gap:6px;transition:all 0.15s;" onmouseover="this.style.background='rgba(97,255,169,0.1)'" onmouseout="this.style.background='none'"><span id="sync-icon" style="display:inline-block;">↻</span> Sync</button>
     <div class="conn-pill load" id="conn"><span id="conn-txt">Connessione...</span></div>
     <span id="badge-lettura">👁 Sola lettura</span>
+    <button id="db-apri" class="sic-hbtn" onclick="apriDatabase()" style="display:none;border:1.5px solid var(--accent);color:var(--accent2);">🗂 Database</button>
     <button id="sic-apri" class="sic-hbtn" onclick="apriSicurezza()" style="display:none;border:1.5px solid var(--accent);color:var(--accent2);">🔒 Sicurezza</button>
     <button class="sic-hbtn" onclick="sicEsci()" style="border:1.5px solid #fca5a5;color:#dc2626;">✕ Esci</button>
   </div>
@@ -1081,7 +1123,7 @@ function sicMostraLogin(msg){
 }
 function sicScaduto(){
   if(!SIC.gettone&&document.getElementById('sic-login').style.display!=='none')return;
-  sicPulisci();chiudiSicurezza();aggiornaRuoloUI();
+  sicPulisci();chiudiSicurezza();DBX.righe=[];document.getElementById('db-ov').classList.remove('open');aggiornaRuoloUI();
   sicMostraLogin('Accesso scaduto: inserisci di nuovo la password.');
 }
 function sicLogin(){
@@ -1099,7 +1141,7 @@ function sicLogin(){
   });
 }
 function sicEsci(){sicPulisci();location.reload();}
-function aggiornaRuoloUI(){document.getElementById('sic-apri').style.display=SIC.ruolo==='admin'?'':'none';document.body.classList.toggle('sola-lettura',SIC.ruolo==='viewer');}
+function aggiornaRuoloUI(){document.getElementById('sic-apri').style.display=SIC.ruolo==='admin'?'':'none';document.getElementById('db-apri').style.display=SIC.ruolo==='admin'?'':'none';document.body.classList.toggle('sola-lettura',SIC.ruolo==='viewer');}
 function soloLettura(){return SIC.ruolo==='viewer';}
 function sicEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function sicQuando(ms){if(!ms)return'';var d=new Date(Number(ms));return('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
@@ -1131,6 +1173,148 @@ function sicLogoutTutti(){
   if(!confirm('Far rifare il login a tutti?\n\nTutti i dispositivi (operatori e viewer) dovranno inserire di nuovo la password. Tu resti dentro. Le password non cambiano.'))return;
   gp('sic_logout_tutti',{},function(d){sicRisposta(d,'Tutti dovranno rifare il login');});
 }
+// ===== DATABASE: anagrafiche (solo Amministratore) =====
+var DBX={tab:'articoli',campi:[],chiave:'',righe:[],filtri:{},caricando:false};
+var DB_TABS=[['articoli','Articoli'],['reparti','Reparti'],['cluster','Cluster'],['storico','Storico modifiche']];
+var DB_ETICHETTE={codice:'Codice',descrizione:'Descrizione',collezione:'Collezione',brand:'Brand',nome:'Nome',linea:'Linea',ubicazione:'Ubicazione',colore:'Colore',colore_testo:'Colore testo',ordine:'Ordine'};
+function dbModifiche(){var n=0;DBX.righe.forEach(function(r){if(r.elim){if(r.orig)n++;}else if(!r.orig)n++;else if(dbCambiata(r))n++;});return n;}
+function dbCambiata(r){if(!r.orig)return true;for(var i=0;i<DBX.campi.length;i++){var c=DBX.campi[i];if(String(r.val[c]==null?'':r.val[c])!==String(r.orig[c]==null?'':r.orig[c]))return true;}return false;}
+function apriDatabase(){if(SIC.ruolo!=='admin')return;document.getElementById('db-ov').classList.add('open');dbApriTab(DBX.tab,true);}
+function chiudiDatabase(){if(dbModifiche()&&!confirm('Ci sono modifiche non salvate. Chiudere e perderle?'))return;DBX.righe=[];document.getElementById('db-ov').classList.remove('open');}
+function dbApriTab(tab,forza){
+  if(!forza&&tab===DBX.tab)return;
+  if(DBX.tab!=='storico'&&dbModifiche()&&!confirm('Ci sono modifiche non salvate in '+DBX.tab+'. Cambiare tabella e perderle?'))return;
+  DBX.tab=tab;DBX.filtri={};DBX.righe=[];
+  var h='';DB_TABS.forEach(function(x){h+='<button class="db-tab'+(x[0]===tab?' on':'')+'" onclick="dbApriTab(\''+x[0]+'\')">'+x[1]+'</button>';});
+  document.getElementById('db-tabs').innerHTML=h;
+  document.getElementById('db-corpo').innerHTML='<div class="sic-nota" style="padding:20px;">Caricamento...</div>';
+  document.getElementById('db-azioni').style.display=tab==='storico'?'none':'flex';
+  if(tab==='storico'){gp('sic_db_storico',{},function(d){if(!d.ok){document.getElementById('db-corpo').textContent=d.error||'Errore';return;}dbRenderStorico(d.storico||[]);});return;}
+  gp('sic_db_leggi',{tabella:tab},function(d){if(!d.ok){document.getElementById('db-corpo').textContent=d.error||'Errore';return;}dbCarica(d);});
+}
+function dbCarica(d){
+  DBX.campi=d.campi;DBX.chiave=d.chiave;
+  DBX.righe=(d.righe||[]).map(function(r){var v={};d.campi.forEach(function(c){v[c]=r[c]==null?'':String(r[c]);});return{orig:Object.assign({},v),val:v,elim:false};});
+  dbRender();
+}
+function dbVisibili(){
+  var out=[];
+  DBX.righe.forEach(function(r,i){
+    var ok=true;
+    for(var c in DBX.filtri){var f=DBX.filtri[c];if(f&&String(r.val[c]||'').toLowerCase().indexOf(f)<0){ok=false;break;}}
+    if(ok||!r.orig)out.push(i); // le righe nuove restano sempre visibili
+  });
+  return out;
+}
+function dbRender(){
+  var h='<div class="db-wrap"><table class="db-grid"><thead><tr><th class="db-n">#</th>';
+  DBX.campi.forEach(function(c){h+='<th>'+DB_ETICHETTE[c]+(c===DBX.chiave?' <span style="color:var(--red);">*</span>':'')+'</th>';});
+  h+='<th class="db-n"></th></tr><tr class="db-filtri"><th class="db-n"></th>';
+  DBX.campi.forEach(function(c){h+='<th><input placeholder="▾ filtra" value="'+sicEsc(DBX.filtri[c]||'')+'" oninput="dbFiltra(\''+c+'\',this.value)"/></th>';});
+  h+='<th class="db-n"></th></tr></thead><tbody id="db-tb"></tbody></table></div>';
+  document.getElementById('db-corpo').innerHTML=h;
+  dbRenderRighe();
+}
+function dbRenderRighe(){
+  var vis=dbVisibili(),h='';
+  vis.forEach(function(i,pos){
+    var r=DBX.righe[i];
+    h+='<tr class="'+(r.elim?'db-elim':!r.orig?'db-nuova':'')+'" data-i="'+i+'"><td class="db-n">'+(pos+1)+'</td>';
+    DBX.campi.forEach(function(c){
+      var ro=(c===DBX.chiave&&r.orig);
+      var mod=r.orig&&String(r.val[c])!==String(r.orig[c]);
+      var stile='';
+      if(c==='colore'||c==='colore_testo'){var col=/^#[0-9a-fA-F]{6}$/.test(r.val[c])?r.val[c]:'#ffffff';stile=' style="box-shadow:inset 22px 0 0 '+col+';padding-left:28px;"';}
+      h+='<td><input class="db-c'+(mod?' db-mod':'')+'" data-i="'+i+'" data-c="'+c+'" value="'+sicEsc(r.val[c])+'"'+(ro?' readonly title="Il codice non si cambia: per rinominare elimina la riga e aggiungine una nuova"':'')+stile
+        +' oninput="dbCella(this)" onpaste="dbIncolla(event,this)" onkeydown="dbTasto(event,this)"/></td>';
+    });
+    h+='<td class="db-n"><button class="db-del" title="'+(r.elim?'Ripristina':'Elimina')+'" onclick="dbElimina('+i+')">'+(r.elim?'↺':'🗑')+'</button></td></tr>';
+  });
+  if(!vis.length)h='<tr><td colspan="'+(DBX.campi.length+2)+'" class="sic-nota" style="padding:16px;">Nessuna riga.</td></tr>';
+  document.getElementById('db-tb').innerHTML=h;
+  dbConta();
+}
+function dbConta(){
+  var n=dbModifiche(),b=document.getElementById('db-salva');
+  b.textContent='💾 Salva'+(n?' ('+n+')':'');b.disabled=!n;
+  document.getElementById('db-annulla').disabled=!n;
+  document.getElementById('db-info').textContent=DBX.righe.filter(function(r){return r.orig;}).length+' righe'+(n?' · '+n+' modifiche da salvare':'');
+}
+function dbFiltra(c,v){DBX.filtri[c]=v.toLowerCase().trim();dbRenderRighe();}
+function dbCella(el){
+  var r=DBX.righe[+el.dataset.i],c=el.dataset.c;r.val[c]=el.value;
+  el.classList.toggle('db-mod',!!(r.orig&&String(r.val[c])!==String(r.orig[c])));
+  if(c==='colore'||c==='colore_testo'){var col=/^#[0-9a-fA-F]{6}$/.test(el.value)?el.value:'#ffffff';el.style.boxShadow='inset 22px 0 0 '+col;}
+  dbConta();
+}
+function dbNuovaRiga(){
+  var v={};DBX.campi.forEach(function(c){v[c]='';});
+  if(DBX.tab==='cluster'){v.colore='#f26eff';v.colore_testo='#000000';var mx=0;DBX.righe.forEach(function(r){mx=Math.max(mx,parseInt(r.val.ordine)||0);});v.ordine=String(mx+10);}
+  DBX.righe.push({orig:null,val:v,elim:false});dbRenderRighe();
+  var ins=document.querySelectorAll('#db-tb tr:last-child input.db-c');if(ins.length){ins[0].focus();ins[0].scrollIntoView({block:'nearest'});}
+}
+function dbElimina(i){
+  var r=DBX.righe[i];
+  if(!r.orig)DBX.righe.splice(i,1);else r.elim=!r.elim;
+  dbRenderRighe();
+}
+function dbAnnulla(){if(!confirm('Annullare tutte le modifiche non salvate?'))return;DBX.righe=DBX.righe.filter(function(r){return r.orig;});DBX.righe.forEach(function(r){r.elim=false;r.val=Object.assign({},r.orig);});dbRenderRighe();}
+// Incolla da Excel: riempie verso destra e verso il basso, aggiungendo righe se servono
+function dbIncolla(e,el){
+  var txt=(e.clipboardData||window.clipboardData).getData('text');
+  if(!txt||(txt.indexOf('\t')<0&&txt.indexOf('\n')<0))return;
+  e.preventDefault();
+  var righe=txt.replace(/\r/g,'').replace(/\n+$/,'').split('\n').map(function(l){return l.split('\t');});
+  var vis=dbVisibili(),pos=vis.indexOf(+el.dataset.i),c0=DBX.campi.indexOf(el.dataset.c);
+  righe.forEach(function(celle,k){
+    var idx;
+    if(pos+k<vis.length)idx=vis[pos+k];
+    else{var v={};DBX.campi.forEach(function(c){v[c]='';});if(DBX.tab==='cluster'){v.colore='#f26eff';v.colore_testo='#000000';v.ordine='0';}DBX.righe.push({orig:null,val:v,elim:false});idx=DBX.righe.length-1;vis.push(idx);}
+    var r=DBX.righe[idx];
+    celle.forEach(function(val,j){var c=DBX.campi[c0+j];if(!c)return;if(c===DBX.chiave&&r.orig)return;r.val[c]=String(val).trim();});
+  });
+  dbRenderRighe();
+}
+function dbTasto(e,el){
+  var su=e.key==='ArrowUp',giu=e.key==='ArrowDown'||e.key==='Enter';
+  if(!su&&!giu)return;
+  e.preventDefault();
+  var tr=el.closest('tr'),dest=su?tr.previousElementSibling:tr.nextElementSibling;
+  if(dest){var x=dest.querySelector('input[data-c="'+el.dataset.c+'"]');if(x){x.focus();x.select();}}
+}
+function dbSalva(){
+  var nuove=[],modificate=[],eliminate=[];
+  DBX.righe.forEach(function(r){
+    if(r.elim){if(r.orig)eliminate.push(r.orig[DBX.chiave]);return;}
+    // una riga nuova lasciata vuota viene ignorata (per i cluster colori e ordine sono già precompilati)
+    var piena=DBX.campi.some(function(c){return(DBX.tab!=='cluster'||c==='codice'||c==='descrizione')&&String(r.val[c]||'').trim();});
+    if(!r.orig){if(piena)nuove.push(r.val);}
+    else if(dbCambiata(r))modificate.push(r.val);
+  });
+  var msg=[];if(nuove.length)msg.push(nuove.length+' da aggiungere');if(modificate.length)msg.push(modificate.length+' da modificare');if(eliminate.length)msg.push(eliminate.length+' da eliminare');
+  if(!msg.length){DBX.righe=DBX.righe.filter(function(r){return r.orig;});dbRenderRighe();return;}
+  if(!confirm('Salvare in '+DBX.tab+'?\n\n'+msg.join(', ')))return;
+  var b=document.getElementById('db-salva');b.disabled=true;b.textContent='Salvataggio...';
+  gp('sic_db_salva',{tabella:DBX.tab,nuove:nuove,modificate:modificate,eliminate:eliminate},function(d){
+    if(!d.ok){dbConta();alert('Non salvato, nessuna modifica applicata:\n\n'+(d.error||'Errore'));return;}
+    dbCarica(d);showSuccess('Salvato');init();
+  });
+}
+function dbRenderStorico(st){
+  var nomi={articoli:'Articoli',reparti:'Reparti',cluster:'Cluster'};
+  if(!st.length){document.getElementById('db-corpo').innerHTML='<div class="sic-nota" style="padding:16px;">Nessuna modifica negli ultimi 90 giorni.</div>';return;}
+  var h='<div class="db-wrap"><table class="sic-tab"><thead><tr><th>Quando</th><th>Tabella</th><th>Riga</th><th>Azione</th><th>Dettaglio</th></tr></thead><tbody>';
+  st.forEach(function(s){
+    var pr={},dp={};try{pr=s.prima?JSON.parse(s.prima):{};}catch(e){}try{dp=s.dopo?JSON.parse(s.dopo):{};}catch(e){}
+    var det='';
+    if(s.azione==='modificata')det=Object.keys(dp).map(function(c){return'<b>'+(DB_ETICHETTE[c]||c)+'</b>: '+sicEsc(pr[c]===''||pr[c]==null?'(vuoto)':pr[c])+' → '+sicEsc(dp[c]===''?'(vuoto)':dp[c]);}).join('<br>');
+    else{var o=s.azione==='aggiunta'?dp:pr;det=Object.keys(o).filter(function(c){return o[c]!==''&&o[c]!=null;}).map(function(c){return(DB_ETICHETTE[c]||c)+': '+sicEsc(o[c]);}).join(' · ');}
+    var col=s.azione==='aggiunta'?'#dcfce7;color:#166534':s.azione==='eliminata'?'#fee2e2;color:#991b1b':'#fef3c7;color:#92400e';
+    h+='<tr><td style="white-space:nowrap!important;">'+sicQuando(s.ts)+'</td><td>'+(nomi[s.tabella]||sicEsc(s.tabella))+'</td><td><b>'+sicEsc(s.chiave)+'</b></td><td><span class="sic-badge" style="background:'+col+'">'+sicEsc(s.azione)+'</span></td><td>'+det+'</td></tr>';
+  });
+  document.getElementById('db-corpo').innerHTML=h+'</tbody></table></div>';
+}
+
 function renderSicurezza(){
   var d=sicDati,h='';
   var blocca=d.modo==='blocca';
