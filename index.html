@@ -114,9 +114,62 @@ tbody tr:hover{background:#eeeeff;}
 .success-toast.open{display:block;}
 .success-toast .check{font-size:48px;display:block;margin-bottom:8px;}
 .success-toast .msg{font-size:16px;font-weight:800;color:#1a1a2e;}
+
+/* ===== Sicurezza: login e pannello ===== */
+.sic-login{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;}
+.sic-login-card{background:var(--surface);border:2px solid var(--accent);border-radius:20px;padding:36px 32px;width:100%;max-width:380px;text-align:center;box-shadow:0 0 16px 4px rgba(242,110,255,0.35);font-family:'Montserrat',sans-serif;}
+.sic-login-card input{width:100%;padding:13px 16px;border:1.5px solid rgba(242,110,255,0.4);border-radius:10px;font-size:16px;font-weight:600;text-align:center;font-family:'Montserrat',sans-serif;margin-bottom:18px;box-sizing:border-box;}
+.sic-login-card input:focus{outline:none;border-color:var(--accent);}
+.sic-login-card .btn-primary{width:100%;padding:14px;font-size:15px;font-weight:800;}
+.sic-err{color:var(--red);font-size:13px;font-weight:600;margin-top:12px;display:none;}
+.sic-hbtn{background:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;padding:7px 14px;font-family:'Montserrat',sans-serif;}
+.sic-ov{position:fixed;inset:0;z-index:1500;background:rgba(15,15,30,0.45);display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto;}
+.sic-ov.open{display:flex;}
+.sic-pan{background:var(--surface);border:2px solid var(--accent);border-radius:18px;width:100%;max-width:1000px;padding:22px 24px;font-family:'Montserrat',sans-serif;box-shadow:0 10px 40px rgba(0,0,0,0.2);}
+.sic-sez{border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;margin-top:14px;}
+.sic-tit{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.sic-modo{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.sic-modo button{padding:9px 18px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:'Montserrat',sans-serif;}
+.sic-modo button.on-osserva{background:#fef3c7;border-color:#f59e0b;color:#92400e;}
+.sic-modo button.on-blocca{background:#dcfce7;border-color:#16a34a;color:#166534;}
+.sic-nota{font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.5;}
+.sic-pwd{display:grid;grid-template-columns:150px 110px 1fr auto;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;}
+.sic-pwd input{padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:'Montserrat',sans-serif;}
+.sic-tab{width:100%;border-collapse:collapse;font-size:12px;}
+.sic-tab th{text-align:left;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;color:var(--text-muted);padding:6px 8px;border-bottom:1.5px solid var(--border);background:none;}
+.sic-tab td{padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top;}
+.sic-tab thead tr,.sic-tab tr,.sic-tab th{position:static!important;top:auto!important;z-index:auto!important;}
+.sic-tab th{background:none!important;color:var(--text-muted)!important;text-align:left!important;font-size:10px!important;padding:6px 8px!important;}
+.sic-tab td{text-align:left!important;white-space:normal!important;font-size:12px!important;padding:6px 8px!important;}
+.sic-scroll{max-height:260px;overflow-y:auto;}
+.sic-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;}
+@media(max-width:700px){.sic-pwd{grid-template-columns:1fr 1fr;}}
 </style>
 </head>
 <body>
+<!-- ACCESSO -->
+<div class="sic-login" id="sic-login">
+  <div class="sic-login-card">
+    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6I2YyNmVmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNkNDAwZTgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iOTYiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3QgeD0iMTI4IiB5PSIyNDgiIHdpZHRoPSIyNTYiIGhlaWdodD0iMTg0IiByeD0iMjgiIGZpbGw9IndoaXRlIi8+CiAgPHBhdGggZD0iTTE2OCAyNDggVjE4MCBDMTY4IDEwOCAzNDQgMTA4IDM0NCAxODAgVjI0OCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzMwIiByPSIzMiIgZmlsbD0iI2YyNmVmZiIvPgogIDxyZWN0IHg9IjI0MCIgeT0iMzQ2IiB3aWR0aD0iMzIiIGhlaWdodD0iMzYiIHJ4PSI4IiBmaWxsPSIjZjI2ZWZmIi8+Cjwvc3ZnPgo=" width="72" height="72" style="border-radius:18px;margin-bottom:18px;"/>
+    <div style="font-size:22px;font-weight:900;letter-spacing:2px;margin-bottom:4px;">COFFRE (Valentano)</div>
+    <div style="font-size:12px;font-weight:600;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:26px;">Accesso operatori</div>
+    <input type="password" id="sic-pwd" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')sicLogin()"/>
+    <button class="btn-primary" id="sic-btn" onclick="sicLogin()">Accedi</button>
+    <div class="sic-err" id="sic-err"></div>
+  </div>
+</div>
+<!-- PANNELLO SICUREZZA (solo amministratore) -->
+<div class="sic-ov" id="sic-ov" onclick="if(event.target===this)chiudiSicurezza()">
+  <div class="sic-pan">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="font-size:18px;font-weight:900;letter-spacing:1px;">🔒 Sicurezza</div>
+      <div style="flex:1;"></div>
+      <button class="sic-hbtn" style="border:1.5px solid var(--border);color:var(--text-muted);" onclick="caricaSicurezza()">↻ Aggiorna</button>
+      <button class="sic-hbtn" style="border:1.5px solid var(--border);color:var(--text-muted);" onclick="chiudiSicurezza()">✕ Chiudi</button>
+    </div>
+    <div id="sic-corpo" style="font-size:13px;margin-top:6px;">Caricamento...</div>
+  </div>
+</div>
 <div id="alert-box" class="alert-box"></div>
 <div class="saving-overlay" id="saving-overlay">
   <div class="spinner"></div>
@@ -169,6 +222,8 @@ tbody tr:hover{background:#eeeeff;}
     <div class="clock" id="clk">--:--</div>
     <button id="sync-btn" onclick="syncData()" style="background:none;border:2px solid #61ffa9;color:#000;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;padding:7px 14px;display:flex;align-items:center;gap:6px;transition:all 0.15s;" onmouseover="this.style.background='rgba(97,255,169,0.1)'" onmouseout="this.style.background='none'"><span id="sync-icon" style="display:inline-block;">↻</span> Sync</button>
     <div class="conn-pill load" id="conn"><span id="conn-txt">Connessione...</span></div>
+    <button id="sic-apri" class="sic-hbtn" onclick="apriSicurezza()" style="display:none;border:1.5px solid var(--accent);color:var(--accent2);">🔒 Sicurezza</button>
+    <button class="sic-hbtn" onclick="sicEsci()" style="border:1.5px solid #fca5a5;color:#dc2626;">✕ Esci</button>
   </div>
 </header>
 <div class="filters">
@@ -341,6 +396,7 @@ var editingRow=null;
 setInterval(function(){var n=new Date();document.getElementById('clk').textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);},1000);
 function setConn(s,t){var e=document.getElementById('conn');e.className='conn-pill '+s;document.getElementById('conn-txt').textContent=t;}
 function syncData(){
+  if(!SIC.gettone)return;
   var icon=document.getElementById('sync-icon');
   setConn('load','Sincronizzazione...');
   icon.style.transition='transform 1s linear';
@@ -359,14 +415,32 @@ function syncData(){
   });
   loadBorseFerme();
 }
+var SIC_MEMORIA='localStorage',SIC_CHIAVE='coffre_accesso_index';
+// ===== SICUREZZA: gettone di accesso =====
+// Dopo il login il Worker consegna un gettone firmato valido 12 ore, che viene allegato a ogni richiesta (t).
+// Prima del login la pagina non chiede nulla al Worker, a parte il login stesso.
+var SIC={gettone:'',ruolo:'',scadenza:0};
+var SIC_LIBERE={ping:1,accedi:1,verifica_password:1,rinnova:1};
+function sicMem(){try{return window[SIC_MEMORIA];}catch(e){return null;}}
+function sicCarica(){try{var d=JSON.parse(sicMem().getItem(SIC_CHIAVE)||'null');if(d&&d.gettone&&d.scadenza>Date.now()+60000){SIC.gettone=d.gettone;SIC.ruolo=d.ruolo||'';SIC.scadenza=d.scadenza;return true;}}catch(e){}return false;}
+function sicSalva(d){SIC.gettone=d.gettone;if(d.ruolo)SIC.ruolo=d.ruolo;SIC.scadenza=Number(d.scadenza)||0;try{sicMem().setItem(SIC_CHIAVE,JSON.stringify(SIC));}catch(e){}}
+function sicPulisci(){SIC.gettone='';SIC.ruolo='';SIC.scadenza=0;try{sicMem().removeItem(SIC_CHIAVE);}catch(e){}}
 function gp(action,params,cb){
-  var body=Object.assign({action:action},params||{});
   var fatto=false;
   function fine(d){if(fatto)return;fatto=true;try{cb(d);}catch(e){console.error(e);}}
+  if(!SIC_LIBERE[action]&&!SIC.gettone){fine({ok:false,error:'Accesso richiesto'});return;}
+  var body=Object.assign({action:action},params||{});
+  if(SIC.gettone)body.t=SIC.gettone;
   fetch(BASE,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
-    .then(function(r){return r.json();})
+    .then(function(r){return r.json().then(function(d){if(r.status===401&&d&&d.login&&!SIC_LIBERE[action])sicScaduto();return d;});})
     .then(fine,function(){fine({ok:false,error:'Errore connessione'});});
 }
+// Rinnovo: finché la pagina è aperta il gettone viene rinnovato quando mancano meno di 6 ore
+setInterval(function(){
+  if(!SIC.gettone)return;
+  if(SIC.scadenza<=Date.now()){sicScaduto();return;}
+  if(SIC.scadenza-Date.now()<6*3600000)gp('rinnova',{},function(d){if(d&&d.ok&&d.gettone)sicSalva(d);});
+},10*60*1000);
 function todayLocal(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function formatDate(v){
   if(!v&&v!==0)return'';var s=String(v);
@@ -982,7 +1056,107 @@ setInterval(function(){
   });
 },5*60*1000);
 setInterval(function(){syncData();},60*1000);
-init();
+
+// ===== Accesso e pannello Sicurezza =====
+function sicMostraLogin(msg){
+  document.getElementById('sic-login').style.display='flex';
+  var e=document.getElementById('sic-err');
+  if(msg){e.textContent=msg;e.style.display='block';}else e.style.display='none';
+  setTimeout(function(){var i=document.getElementById('sic-pwd');if(i)i.focus();},50);
+}
+function sicScaduto(){
+  if(!SIC.gettone&&document.getElementById('sic-login').style.display!=='none')return;
+  sicPulisci();chiudiSicurezza();aggiornaRuoloUI();
+  sicMostraLogin('Accesso scaduto: inserisci di nuovo la password.');
+}
+function sicLogin(){
+  var inp=document.getElementById('sic-pwd'),btn=document.getElementById('sic-btn'),err=document.getElementById('sic-err');
+  var pwd=inp.value;err.style.display='none';
+  if(!pwd){err.textContent='Inserisci la password.';err.style.display='block';return;}
+  btn.disabled=true;btn.textContent='Verifica in corso...';
+  gp('accedi',{password:pwd,pagina:'index'},function(d){
+    btn.disabled=false;btn.textContent='Accedi';
+    if(!d.ok){err.textContent=d.error||'Errore di connessione.';err.style.display='block';return;}
+    if(!d.valida){err.textContent='Password errata.';err.style.display='block';inp.value='';inp.focus();return;}
+    inp.value='';sicSalva(d);
+    document.getElementById('sic-login').style.display='none';
+    aggiornaRuoloUI();init();
+  });
+}
+function sicEsci(){sicPulisci();location.reload();}
+function aggiornaRuoloUI(){document.getElementById('sic-apri').style.display=SIC.ruolo==='admin'?'':'none';}
+function sicEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function sicQuando(ms){if(!ms)return'';var d=new Date(Number(ms));return('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+var SIC_NOMI={operatore:'Operatori',viewer:'Viewer',admin:'Amministratore'};
+var sicDati=null;
+function apriSicurezza(){if(SIC.ruolo!=='admin')return;document.getElementById('sic-ov').classList.add('open');caricaSicurezza();}
+function chiudiSicurezza(){var o=document.getElementById('sic-ov');if(o)o.classList.remove('open');}
+function caricaSicurezza(){
+  document.getElementById('sic-corpo').textContent='Caricamento...';
+  gp('sic_stato',{},function(d){if(!d.ok){document.getElementById('sic-corpo').textContent=d.error||'Errore';return;}sicDati=d;renderSicurezza();});
+}
+function sicRisposta(d,msg){
+  if(!d.ok){showAlert(d.error||'Errore','err');return;}
+  if(d.gettone)sicSalva(d);
+  if(d.accessi){sicDati=d;renderSicurezza();}else caricaSicurezza();
+  if(msg)showSuccess(msg);
+}
+function sicImpostaModo(m){
+  if(m==='blocca'&&!confirm('Attivare il blocco?\n\nDa ora il Worker risponde solo a chi ha fatto il login. Controlla prima che in "Chiamate senza login" non ci sia nessuno che deve continuare a funzionare.'))return;
+  gp('sic_modo',{modo:m},function(d){sicRisposta(d,m==='blocca'?'Blocco attivato':'Solo osservazione');});
+}
+function sicCambiaPassword(r){
+  var i=document.getElementById('sic-np-'+r);var v=i.value;
+  if(v.length<8){showAlert('La password deve avere almeno 8 caratteri','err');return;}
+  if(!confirm('Cambiare la password '+SIC_NOMI[r]+'?'+(r==='admin'?'\n\nServirà la nuova password al prossimo accesso al pannello.':'\n\nChi è già dentro resta dentro fino alla scadenza del suo accesso; usa "Fai rifare il login a tutti" per farli uscire subito.')))return;
+  gp('sic_password',{profilo:r,nuova:v},function(d){if(d.ok)i.value='';sicRisposta(d,'Password '+SIC_NOMI[r]+' cambiata');});
+}
+function sicLogoutTutti(){
+  if(!confirm('Far rifare il login a tutti?\n\nTutti i dispositivi (operatori e viewer) dovranno inserire di nuovo la password. Tu resti dentro. Le password non cambiano.'))return;
+  gp('sic_logout_tutti',{},function(d){sicRisposta(d,'Tutti dovranno rifare il login');});
+}
+function renderSicurezza(){
+  var d=sicDati,h='';
+  var blocca=d.modo==='blocca';
+  h+='<div class="sic-sez"><div class="sic-tit">Modalità</div><div class="sic-modo">'
+   +'<button class="'+(blocca?'':'on-osserva')+'" onclick="sicImpostaModo(\'osserva\')">👁 Osserva</button>'
+   +'<button class="'+(blocca?'on-blocca':'')+'" onclick="sicImpostaModo(\'blocca\')">🛡 Blocca</button></div>'
+   +'<div class="sic-nota">'+(blocca
+     ?'<b>Blocco attivo:</b> il Worker risponde solo a chi ha fatto il login, e il Viewer non può modificare nulla.'
+     :'<b>Solo osservazione:</b> il Worker risponde ancora a tutti, ma registra qui sotto chi lo chiama senza login. Quando l\'elenco resta vuoto per qualche giorno, premi Blocca.')+'</div></div>';
+  h+='<div class="sic-sez"><div class="sic-tit">Password</div>';
+  ['operatore','viewer','admin'].forEach(function(r){
+    var ok=d.password&&d.password[r];
+    h+='<div class="sic-pwd"><b>'+SIC_NOMI[r]+'</b><span class="sic-badge" style="background:'+(ok?'#dcfce7;color:#166534':'#fee2e2;color:#991b1b')+'">'+(ok?'impostata':'non impostata')+'</span>'
+      +'<input type="password" id="sic-np-'+r+'" placeholder="Nuova password (min. 8 caratteri)" autocomplete="new-password"/>'
+      +'<button class="btn-primary" style="padding:8px 14px;" onclick="sicCambiaPassword(\''+r+'\')">Cambia</button></div>';
+  });
+  h+='<div class="sic-nota">Operatori entra in questa pagina; Viewer solo nella pagina di consultazione; Amministratore entra qui e apre questo pannello. Ogni profilo deve avere una password diversa.</div></div>';
+  h+='<div class="sic-sez"><div class="sic-tit">Emergenza</div><button class="btn-danger" style="padding:9px 16px;font-size:13px;" onclick="sicLogoutTutti()">⏏ Fai rifare il login a tutti</button>'
+   +'<div class="sic-nota">Da usare se sospetti che qualcuno sia entrato senza permesso: fa uscire tutti i dispositivi. Se una password è stata scoperta, cambiala prima.</div></div>';
+  var ch=d.chiamate||[];
+  h+='<div class="sic-sez"><div class="sic-tit">Chiamate senza login · ultimi 7 giorni ('+ch.length+')</div>';
+  if(!ch.length)h+='<div class="sic-nota">Nessuna. Tutte le richieste arrivano da chi ha fatto il login.</div>';
+  else{
+    h+='<div class="sic-scroll"><table class="sic-tab"><thead><tr><th>Ultima</th><th>Volte</th><th>Motivo</th><th>Azione</th><th>Programma</th><th>IP</th><th>Paese</th></tr></thead><tbody>';
+    ch.forEach(function(c){h+='<tr><td>'+sicQuando(c.ultimo)+'</td><td>'+sicEsc(c.n)+'</td><td>'+sicEsc(c.motivo)+'</td><td>'+sicEsc(c.azione)+'</td><td>'+sicEsc(c.agente)+'</td><td>'+sicEsc(c.ip)+'</td><td>'+sicEsc(c.paese)+'</td></tr>';});
+    h+='</tbody></table></div>';
+  }
+  h+='</div>';
+  var ac=d.accessi||[];
+  var errati=ac.filter(function(a){return a.esito!=='ok';}).length;
+  h+='<div class="sic-sez"><div class="sic-tit">Accessi · ultimi 30 giorni ('+ac.length+(errati?', di cui '+errati+' con password errata':'')+')</div>';
+  if(!ac.length)h+='<div class="sic-nota">Nessun accesso registrato.</div>';
+  else{
+    h+='<div class="sic-scroll"><table class="sic-tab"><thead><tr><th>Quando</th><th>Esito</th><th>Profilo</th><th>Pagina</th><th>Programma</th><th>IP</th><th>Paese</th></tr></thead><tbody>';
+    ac.forEach(function(a){var ok=a.esito==='ok';h+='<tr><td>'+sicQuando(a.ts)+'</td><td><span class="sic-badge" style="background:'+(ok?'#dcfce7;color:#166534':'#fee2e2;color:#991b1b')+'">'+(ok?'entrato':sicEsc(a.esito))+'</span></td><td>'+sicEsc(SIC_NOMI[a.profilo]||a.profilo||'—')+'</td><td>'+(a.pagina==='index'?'Operativa':'Viewer')+'</td><td>'+sicEsc(a.agente)+'</td><td>'+sicEsc(a.ip)+'</td><td>'+sicEsc(a.paese)+'</td></tr>';});
+    h+='</tbody></table></div>';
+  }
+  h+='</div>';
+  document.getElementById('sic-corpo').innerHTML=h;
+}
+if(sicCarica()){document.getElementById('sic-login').style.display='none';aggiornaRuoloUI();init();}
+else sicMostraLogin();
 </script>
 </body>
 </html>
