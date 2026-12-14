@@ -144,6 +144,10 @@ tbody tr:hover{background:#eeeeff;}
 .sic-scroll{max-height:260px;overflow-y:auto;}
 .sic-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;}
 @media(max-width:700px){.sic-pwd{grid-template-columns:1fr 1fr;}}
+/* Profilo Viewer: sola lettura */
+body.sola-lettura .th-act,body.sola-lettura .td-act,body.sola-lettura #barra-aggiungi{display:none!important;}
+#badge-lettura{display:none;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;background:#e0f2fe;color:#075985;border:1.5px solid #7dd3fc;letter-spacing:0.5px;}
+body.sola-lettura #badge-lettura{display:inline-block;}
 </style>
 </head>
 <body>
@@ -152,7 +156,7 @@ tbody tr:hover{background:#eeeeff;}
   <div class="sic-login-card">
     <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6I2YyNmVmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNkNDAwZTgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iOTYiIGZpbGw9InVybCgjYmcpIi8+CiAgPHJlY3QgeD0iMTI4IiB5PSIyNDgiIHdpZHRoPSIyNTYiIGhlaWdodD0iMTg0IiByeD0iMjgiIGZpbGw9IndoaXRlIi8+CiAgPHBhdGggZD0iTTE2OCAyNDggVjE4MCBDMTY4IDEwOCAzNDQgMTA4IDM0NCAxODAgVjI0OCIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI0MCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+CiAgPGNpcmNsZSBjeD0iMjU2IiBjeT0iMzMwIiByPSIzMiIgZmlsbD0iI2YyNmVmZiIvPgogIDxyZWN0IHg9IjI0MCIgeT0iMzQ2IiB3aWR0aD0iMzIiIGhlaWdodD0iMzYiIHJ4PSI4IiBmaWxsPSIjZjI2ZWZmIi8+Cjwvc3ZnPgo=" width="72" height="72" style="border-radius:18px;margin-bottom:18px;"/>
     <div style="font-size:22px;font-weight:900;letter-spacing:2px;margin-bottom:4px;">COFFRE (Valentano)</div>
-    <div style="font-size:12px;font-weight:600;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:26px;">Accesso operatori</div>
+    <div style="font-size:12px;font-weight:600;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:26px;">Accesso</div>
     <input type="password" id="sic-pwd" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')sicLogin()"/>
     <button class="btn-primary" id="sic-btn" onclick="sicLogin()">Accedi</button>
     <div class="sic-err" id="sic-err"></div>
@@ -222,6 +226,7 @@ tbody tr:hover{background:#eeeeff;}
     <div class="clock" id="clk">--:--</div>
     <button id="sync-btn" onclick="syncData()" style="background:none;border:2px solid #61ffa9;color:#000;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;padding:7px 14px;display:flex;align-items:center;gap:6px;transition:all 0.15s;" onmouseover="this.style.background='rgba(97,255,169,0.1)'" onmouseout="this.style.background='none'"><span id="sync-icon" style="display:inline-block;">↻</span> Sync</button>
     <div class="conn-pill load" id="conn"><span id="conn-txt">Connessione...</span></div>
+    <span id="badge-lettura">👁 Sola lettura</span>
     <button id="sic-apri" class="sic-hbtn" onclick="apriSicurezza()" style="display:none;border:1.5px solid var(--accent);color:var(--accent2);">🔒 Sicurezza</button>
     <button class="sic-hbtn" onclick="sicEsci()" style="border:1.5px solid #fca5a5;color:#dc2626;">✕ Esci</button>
   </div>
@@ -368,7 +373,7 @@ tbody tr:hover{background:#eeeeff;}
     </div>
   </div>
 </div>
-<div style="position:fixed;bottom:32px;left:40px;z-index:200;display:flex;gap:12px;"><button class="fab-add" onclick="toggleAdd()" style="position:static;width:220px;justify-content:center;">＋ Aggiungi Riga</button><button class="fab-add" onclick="toggleSelezione()" style="position:static;width:220px;justify-content:center;background:rgba(59,130,246,0.35);color:#1d4ed8;border-color:#3b82f6;box-shadow:0 4px 20px rgba(59,130,246,0.3);">☑ Aggiungi Selezione</button></div>
+<div id="barra-aggiungi" style="position:fixed;bottom:32px;left:40px;z-index:200;display:flex;gap:12px;"><button class="fab-add" onclick="toggleAdd()" style="position:static;width:220px;justify-content:center;">＋ Aggiungi Riga</button><button class="fab-add" onclick="toggleSelezione()" style="position:static;width:220px;justify-content:center;background:rgba(59,130,246,0.35);color:#1d4ed8;border-color:#3b82f6;box-shadow:0 4px 20px rgba(59,130,246,0.3);">☑ Aggiungi Selezione</button></div>
 <div class="modal-overlay" id="sel-overlay">
   <div class="modal" style="max-width:1050px;max-height:90vh;overflow-y:auto;">
     <div class="modal-title" style="margin-bottom:16px;">Aggiungi Selezione</div>
@@ -687,7 +692,7 @@ function filtra(){
     var dStr=formatDate(r[0]);var nome=String(r[1]||'');
     var artCol=rHeaders.indexOf('Articolo');var artVal=artCol>=0?String(r[artCol]||''):'';
     var tr=document.createElement('tr');
-    var tdAct=document.createElement('td');tdAct.style.whiteSpace='nowrap';
+    var tdAct=document.createElement('td');tdAct.className='td-act';tdAct.style.whiteSpace='nowrap';
     var btnEdit=document.createElement('button');btnEdit.className='btn-edit';btnEdit.textContent='✏️';
     (function(d,n,a){btnEdit.addEventListener('click',function(){openModal(d,n,a);});})(dStr,nome,artVal);
     tdAct.appendChild(btnEdit);tr.appendChild(tdAct);
@@ -708,6 +713,7 @@ function filtra(){
 }
 var selectionRows=[];
 function toggleSelezione(){
+  if(soloLettura())return;
   var rep=document.getElementById('r-rep').value.toLowerCase();
   var art=document.getElementById('r-art').value.toLowerCase();
   var cluster=document.getElementById('r-cluster').value.toLowerCase();
@@ -763,6 +769,7 @@ function toggleSelezione(){
 }
 function closeSelezione(){document.getElementById('sel-overlay').classList.remove('open');}
 function salvaSelzione(){
+  if(soloLettura())return;
   var data=localToDisplay(document.getElementById('sel-data').value);
   if(!data){showAlert('Inserisci una data','err');return;}
   var ni=getNoteIndices();var artIdxL=rHeaders.indexOf('Articolo');var toSave=[];
@@ -796,6 +803,7 @@ function salvaSelzione(){
   saveNext(0);
 }
 function toggleAdd(){
+  if(soloLettura())return;
   document.getElementById('af-data').value=todayLocal();
   buildAfNoteInputs();
   document.getElementById('add-overlay').classList.add('open');
@@ -808,6 +816,7 @@ function closeAddModal(){
   getNoteIndices().forEach(function(i){var el=document.getElementById('af-n-'+rHeaders[i]);if(el)el.value='';});
 }
 function aggiungiRiga(){
+  if(soloLettura())return;
   var data=document.getElementById('af-data').value;
   var rep=document.getElementById('faf-rep').value;
   var art=document.getElementById('faf-art').value;
@@ -844,6 +853,7 @@ function aggiungiRiga(){
   });
 }
 function openModal(dStr,nome,art){
+  if(soloLettura())return;
   editingRow={data:dStr,nome:nome,articolo:art};
   var artIdx=rHeaders.indexOf('Articolo');
   var row=allRows.filter(function(r){return formatDate(r[0])===dStr&&String(r[1]||'')==nome&&(artIdx<0||String(r[artIdx]||'')==art);})[0];
@@ -876,6 +886,7 @@ function openModal(dStr,nome,art){
 }
 function closeModal(){document.getElementById('modal-overlay').classList.remove('open');editingRow=null;}
 function salvaModifica(){
+  if(soloLettura())return;
   if(!editingRow)return;
   var ni=getNoteIndices();var noteEntries=[];
   ni.forEach(function(i){var col=rHeaders[i];var el=document.getElementById('me-'+col);if(el){var q=parseFloat(el.value)||0;if(q>0)noteEntries.push(col+':'+q);}});
@@ -943,6 +954,7 @@ function salvaModifica(){
   });
 }
 function eliminaRigaModal(){
+  if(soloLettura())return;
   if(!editingRow)return;
   gp('delete_row',{data:editingRow.data,reparto:editingRow.nome,articolo:editingRow.articolo},function(r){
     if(r.ok){showAlert('Riga eliminata!','ok');closeModal();setTimeout(loadR,500);}
@@ -950,6 +962,7 @@ function eliminaRigaModal(){
   });
 }
 function eliminaRiga(dStr,nome,art){
+  if(soloLettura())return;
   if(!confirm('Eliminare la riga?\n'+dStr+' - '+nome+' - '+art))return;
   gp('delete_row',{data:dStr,reparto:nome,articolo:art},function(r){
     if(r.ok){showAlert('Riga eliminata!','ok');setTimeout(loadR,500);}
@@ -957,6 +970,7 @@ function eliminaRiga(dStr,nome,art){
   });
 }
 function salvaBorsa(){
+  if(soloLettura())return;
   var art=document.getElementById('ffborsa').value;var qta=parseFloat(document.getElementById('fborsa-qta').value)||0;
   var errEl=document.getElementById('err-borsa');errEl.style.display='none';
   if(!art){errEl.textContent='Seleziona un articolo';errEl.style.display='block';return;}
@@ -969,6 +983,7 @@ function salvaBorsa(){
   });
 }
 function smaltisciBorsa(){
+  if(soloLettura())return;
   var art=document.getElementById('ffborsa').value;var qta=parseFloat(document.getElementById('fborsa-qta').value)||0;
   var errEl=document.getElementById('err-borsa');errEl.style.display='none';
   if(!art){errEl.textContent='Seleziona un articolo';errEl.style.display='block';return;}
@@ -1084,7 +1099,8 @@ function sicLogin(){
   });
 }
 function sicEsci(){sicPulisci();location.reload();}
-function aggiornaRuoloUI(){document.getElementById('sic-apri').style.display=SIC.ruolo==='admin'?'':'none';}
+function aggiornaRuoloUI(){document.getElementById('sic-apri').style.display=SIC.ruolo==='admin'?'':'none';document.body.classList.toggle('sola-lettura',SIC.ruolo==='viewer');}
+function soloLettura(){return SIC.ruolo==='viewer';}
 function sicEsc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function sicQuando(ms){if(!ms)return'';var d=new Date(Number(ms));return('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
 var SIC_NOMI={operatore:'Operatori',viewer:'Viewer',admin:'Amministratore'};
@@ -1131,7 +1147,7 @@ function renderSicurezza(){
       +'<input type="password" id="sic-np-'+r+'" placeholder="Nuova password (min. 8 caratteri)" autocomplete="new-password"/>'
       +'<button class="btn-primary" style="padding:8px 14px;" onclick="sicCambiaPassword(\''+r+'\')">Cambia</button></div>';
   });
-  h+='<div class="sic-nota">Operatori entra in questa pagina; Viewer solo nella pagina di consultazione; Amministratore entra qui e apre questo pannello. Ogni profilo deve avere una password diversa.</div></div>';
+  h+='<div class="sic-nota">Viewer vede i dati senza poterli modificare; Operatori consulta e modifica; Amministratore fa tutto e apre questo pannello. Ogni profilo deve avere una password diversa.</div></div>';
   h+='<div class="sic-sez"><div class="sic-tit">Emergenza</div><button class="btn-danger" style="padding:9px 16px;font-size:13px;" onclick="sicLogoutTutti()">⏏ Fai rifare il login a tutti</button>'
    +'<div class="sic-nota">Da usare se sospetti che qualcuno sia entrato senza permesso: fa uscire tutti i dispositivi. Se una password è stata scoperta, cambiala prima.</div></div>';
   var ch=d.chiamate||[];
