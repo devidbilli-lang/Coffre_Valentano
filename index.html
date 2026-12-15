@@ -327,6 +327,10 @@ html[data-tema="scuro"] .db-tab.on{background:linear-gradient(135deg,var(--accen
 .col-sel-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6),inset 0 -2px 0 rgba(0,0,0,0.14);}
 .col-sel-x{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Montserrat',sans-serif;}
 .col-sel-x:hover{color:var(--text);border-color:var(--accent);}
+/* valori dei cluster in tabella: comparsa con rimbalzo */
+@keyframes clPop{0%{transform:scale(0.35) translateY(6px);opacity:0}60%{transform:scale(1.12) translateY(0);opacity:1}100%{transform:scale(1);opacity:1}}
+#tb .cl-anim{display:inline-block;animation:clPop .6s cubic-bezier(.2,.9,.3,1.25) both;font-variant-numeric:tabular-nums;}
+@media (prefers-reduced-motion:reduce){#tb .cl-anim{animation:none}}
 </style>
 </head>
 <body>
@@ -919,7 +923,7 @@ function filtra(){
   var tb=document.getElementById('tb');
   if(!f.length){tb.innerHTML='<tr><td colspan="'+(rHeaders.filter(function(h){return!isHidden(h);}).length+1)+'" class="empty">Nessun dato trovato</td></tr>';return;}
   tb.innerHTML='';
-  f.forEach(function(r){
+  f.forEach(function(r,ri){
     var dStr=formatDate(r[0]);var nome=String(r[1]||'');
     var artCol=rHeaders.indexOf('Articolo');var artVal=artCol>=0?String(r[artCol]||''):'';
     var tr=document.createElement('tr');
@@ -935,12 +939,37 @@ function filtra(){
       else if(col==='Totale'){td.className='td-tot';td.innerHTML='<span class="tot-val">'+fmtNum(val)+'</span>';}
       else if(isNoteLibere(col)){td.className='td-note-lib';td.textContent=String(val||'');}
       else if(col==='Articolo'){var coll=artCollMap[String(val)]||'';var desc=artDescMap[String(val)]||'';td.style.maxWidth='160px';td.style.minWidth='120px';td.innerHTML=String(val)+((desc||coll)?'<br>':'')+(desc?'<span style="color:var(--text-muted);font-size:11px;">'+desc+'</span>':'')+(desc&&coll?'<span style="color:var(--text-dim);font-size:11px;"> · </span>':'')+(coll?'<span style="color:var(--coll);font-size:11px;font-weight:700;">'+coll+'</span>':'');}
-      else if(ni.indexOf(i)>=0){var n=parseFloat(val)||0,u=col.toUpperCase();if(n===0){td.className='td-zero';td.textContent='-';}else{var bg=getNoteColor(col);var fg=getNoteFg(u);td.innerHTML='<span class="cl-val" style="background:'+bg+';color:'+fg+';">'+fmtNum(n)+'</span>';}}
+      else if(ni.indexOf(i)>=0){var n=parseFloat(val)||0,u=col.toUpperCase();if(n===0){td.className='td-zero';td.textContent='-';}else{var bg=getNoteColor(col);var fg=getNoteFg(u);var rit=Math.min(ri*45,900)+ni.indexOf(i)*35; // a cascata: riga dopo riga, colonna dopo colonna
+td.innerHTML='<span class="cl-val cl-anim" data-v="'+n+'" data-r="'+rit+'" style="background:'+bg+';color:'+fg+';animation-delay:'+rit+'ms;">'+fmtNum(n)+'</span>';}}
       else{td.textContent=String(val);}
       tr.appendChild(td);
     }
     tb.appendChild(tr);
   });
+  // anima solo se le righe mostrate sono cambiate (non ai ricaricamenti periodici con gli stessi dati)
+  var firma=JSON.stringify(f);
+  if(firma!==_firmaTabella){_firmaTabella=firma;animaValoriTabella();}
+  else document.querySelectorAll('#tb .cl-anim').forEach(function(el){el.style.animation='none';});
+}
+var _firmaTabella='';
+// I valori dei cluster nella tabella compaiono con un piccolo rimbalzo e contano da 0 al loro numero.
+// Un solo ciclo di animazione per tutte le pillole; senza animazioni (impostazione del dispositivo) restano fermi.
+var _animValRaf=0;
+function animaValoriTabella(){
+  if(_animValRaf)cancelAnimationFrame(_animValRaf);
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var els=[].slice.call(document.querySelectorAll('#tb .cl-anim')).map(function(el){return{el:el,v:parseFloat(el.dataset.v)||0,r:parseFloat(el.dataset.r)||0};});
+  if(!els.length)return;
+  els.forEach(function(o){o.el.textContent='0';});
+  var t0=performance.now(),dur=750;
+  (function passo(t){
+    var finito=true;
+    els.forEach(function(o){
+      var p=(t-t0-o.r)/dur;if(p<1)finito=false;p=Math.max(0,Math.min(1,p));p=1-Math.pow(1-p,3);
+      o.el.textContent=p>=1?fmtNum(o.v):fmtNum(Math.round(o.v*p));
+    });
+    if(!finito)_animValRaf=requestAnimationFrame(passo);else _animValRaf=0;
+  })(t0);
 }
 var selectionRows=[];
 function toggleSelezione(){
