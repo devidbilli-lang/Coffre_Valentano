@@ -231,6 +231,10 @@ tbody tr:hover{background:#eef3f8;}
 #tb td{padding:3px 6px;line-height:1.25;}
 #tb .btn-edit{padding:2px 8px;font-size:13px;}
 .cl-val,.badge{min-width:58px;padding:3px 14px;line-height:16px;}
+/* Totale nell'intestazione: senza pillola, grigio/blu */
+#tbl-head .tot-txt{color:#4a6f93;font-weight:900;font-size:12px;letter-spacing:1px;}
+/* valori del Totale: senza pillola, grigio/blu come l'intestazione */
+#tb .tot-val{color:#4a6f93;font-weight:900;font-size:14px;}
 </style>
 </head>
 <body>
@@ -769,7 +773,7 @@ function renderHead(){
   var h='<tr><th class="th-act">Azioni</th>';
   for(var i=0;i<rHeaders.length;i++){
     var col=rHeaders[i];if(isHidden(col))continue;
-    if(col==='Totale'){h+='<th class="th-tot"><span class="tot-pill">Totale</span></th>';continue;}
+    if(col==='Totale'){h+='<th class="th-tot"><span class="tot-txt">Totale</span></th>';continue;}
     if(isNoteLibere(col)){h+='<th class="col-note-libere">Note Libere</th>';continue;}
     if(ni.indexOf(i)>=0){var desc=noteDescMap[col]||'';h+='<th class="'+getNoteThClass(col)+'"><span class="cl-pill" style="background:'+getNoteColor(col)+';color:'+getNoteFg(col)+';">'+col+'</span>'+(desc?'<span class="th-sub" style="color:'+coloreScritta(getNoteColor(col))+';font-weight:800;">'+desc+'</span>':'')+'</th>';}
     else{h+='<th>'+col+'</th>';}
@@ -817,7 +821,7 @@ function filtra(){
       if(isHidden(col))continue;
       var td=document.createElement('td');
       if(col==='Data'){td.textContent=dStr;}
-      else if(col==='Totale'){td.className='td-tot';td.innerHTML='<span class="badge">'+fmtNum(val)+'</span>';}
+      else if(col==='Totale'){td.className='td-tot';td.innerHTML='<span class="tot-val">'+fmtNum(val)+'</span>';}
       else if(isNoteLibere(col)){td.className='td-note-lib';td.textContent=String(val||'');}
       else if(col==='Articolo'){var coll=artCollMap[String(val)]||'';var desc=artDescMap[String(val)]||'';td.style.maxWidth='160px';td.style.minWidth='120px';td.innerHTML=String(val)+((desc||coll)?'<br>':'')+(desc?'<span style="color:var(--text-muted);font-size:11px;">'+desc+'</span>':'')+(desc&&coll?'<span style="color:var(--text-dim);font-size:11px;"> · </span>':'')+(coll?'<span style="color:#2f5f88;font-size:11px;font-weight:700;">'+coll+'</span>':'');}
       else if(ni.indexOf(i)>=0){var n=parseFloat(val)||0,u=col.toUpperCase();if(n===0){td.className='td-zero';td.textContent='-';}else{var bg=getNoteColor(col);var fg=getNoteFg(u);td.innerHTML='<span class="cl-val" style="background:'+bg+';color:'+fg+';">'+fmtNum(n)+'</span>';}}
