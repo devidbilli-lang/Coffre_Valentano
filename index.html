@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COFFRE - Valentano -</title>
 <script>
-// Tema: 'auto' segue l'impostazione chiaro/scuro del dispositivo, 'chiaro' e 'scuro' sono fissi. Scelta salvata sul dispositivo.
-function temaScelto(){var t='';try{t=localStorage.getItem('coffre_tema')||'';}catch(e){}return(t==='chiaro'||t==='scuro')?t:'auto';}
+// Tema: parte scuro. 'auto' segue l'impostazione chiaro/scuro del dispositivo, 'chiaro' e 'scuro' sono fissi. Scelta salvata sul dispositivo.
+function temaScelto(){var t='';try{t=localStorage.getItem('coffre_tema')||'';}catch(e){}return(t==='chiaro'||t==='auto')?t:'scuro';}
 function applicaTema(){var p=temaScelto(),t=p==='auto'?((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'scuro':'chiaro'):p;
   var h=document.documentElement;h.setAttribute('data-tema-scelta',p);var cambia=h.getAttribute('data-tema')!==t;h.setAttribute('data-tema',t);return cambia;}
 applicaTema();
@@ -1349,7 +1349,7 @@ function aggiornaTema(){
 // Automatico → Chiaro → Scuro → Automatico
 function cambiaTema(){
   var p=temaScelto(),prossimo=p==='auto'?'chiaro':p==='chiaro'?'scuro':'auto';
-  try{if(prossimo==='auto')localStorage.removeItem('coffre_tema');else localStorage.setItem('coffre_tema',prossimo);}catch(e){}
+  try{localStorage.setItem('coffre_tema',prossimo);}catch(e){}
   aggiornaTema();
 }
 // in automatico la pagina segue il dispositivo anche mentre è aperta (per esempio al tramonto sul telefono)
