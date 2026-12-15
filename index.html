@@ -316,6 +316,17 @@ html[data-tema="scuro"] tr.db-elim td{background:#3a1717;}
 html[data-tema="scuro"] .sic-ov{background:rgba(0,0,0,0.6);}
 html[data-tema="scuro"] select{background:#15191d!important;color:var(--text)!important;}
 html[data-tema="scuro"] .db-tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;}
+/* grafico cluster selezionabile */
+.col-item{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:10px;}
+.col-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.col-chart.ha-sel .col-item:not(.sel){opacity:0.32;}
+.col-chart.ha-sel .col-item:not(.sel):hover{opacity:0.7;}
+.col-item.sel .col-barra{box-shadow:inset 0 1px 0 rgba(255,255,255,0.65),inset 0 -3px 0 rgba(0,0,0,0.15),0 0 0 2px var(--surface),0 0 0 4px #6fa3d0,0 0 14px 3px rgba(79,134,181,0.55);}
+.col-item.sel .col-num{font-size:15px;}
+.col-sel-info{align-items:center;justify-content:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;}
+.col-sel-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,0.6),inset 0 -2px 0 rgba(0,0,0,0.14);}
+.col-sel-x{border:1px solid var(--border);background:var(--surface);color:var(--text-muted);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Montserrat',sans-serif;}
+.col-sel-x:hover{color:var(--text);border-color:var(--accent);}
 </style>
 </head>
 <body>
@@ -466,12 +477,13 @@ html[data-tema="scuro"] .db-tab.on{background:linear-gradient(135deg,var(--accen
       <div id="total-badge" class="total-num">—</div>
     </div>
     <div class="right-card">
-      <div class="right-card-title">Dettaglio Coffre</div>
+      <div class="right-card-title" id="dett-titolo">Dettaglio Coffre</div>
       <div id="bar-chart" style="max-height:280px;overflow-y:auto;"></div>
     </div>
     <div class="pie-card">
       <div class="right-card-title" style="margin-bottom:6px;">Per Cluster</div>
-      <div id="col-chart" class="col-chart" role="img" aria-label="Quantità per cluster"></div>
+      <div id="col-sel-info" class="col-sel-info" style="display:none;"></div>
+      <div id="col-chart" class="col-chart" role="group" aria-label="Quantità per cluster: clic su una colonna per filtrare"></div>
     </div>
     <div class="right-card">
       <div class="right-card-title"> Borse Ferme <span id="borse-total-badge" style="background:linear-gradient(180deg,#80a8ca 0%,#4f86b5 55%,#416e94 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.45),inset 0 -2px 0 rgba(0,0,0,0.18);color:#fff;font-size:14px;font-weight:900;width:38px;height:38px;border-radius:50%;margin-left:8px;display:none;align-items:center;justify-content:center;line-height:38px;text-align:center;box-shadow:0 2px 8px rgba(29,78,216,0.5),inset 0 -2px 4px rgba(0,0,0,0.2);text-shadow:0 1px 2px rgba(0,0,0,0.3);flex-shrink:0;"></span></div>
@@ -584,7 +596,7 @@ var NOTE_DEFAULT='#a9cbe6';
 var NOTE_FG={'D1':'#fff','E1':'#fff'};
 var tid=0,allRows=[],rHeaders=[],noteDescMap={},artDescMap={},artCollMap={},artBrandMap={};
 var repData=[],dropData={};
-var dateList=[],selectedDate='';
+var dateList=[],selectedDate='',clusterSel='';
 var vDati='',vBorse='',vAnag='';
 var editingRow=null;
 setInterval(function(){var n=new Date();document.getElementById('clk').textContent=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);},1000);
@@ -881,21 +893,29 @@ function filtra(){
     if(selectedDate&&formatDate(r[0])!==selectedDate)return false;
     return true;
   });
+  // Cluster scelto cliccando una colonna del grafico: la tabella mostra solo le righe con quel cluster;
+  // il grafico resta calcolato senza questa scelta, così si vedono tutte le colonne e si può passare all'altra
+  var fBase=f;
+  if(clusterSel){var ci=rHeaders.indexOf(clusterSel);f=ci<0?[]:f.filter(function(r){return(parseFloat(r[ci])||0)>0;});}
   var gDate=selectedDate||(dateList.length?dateList[0]:'');
   var rep2=document.getElementById('r-rep').value.toLowerCase();
   var art2=document.getElementById('r-art').value.toLowerCase();
   var cluster2=document.getElementById('r-cluster').value.toLowerCase();
   var brand2=document.getElementById('r-brand')?document.getElementById('r-brand').value.toLowerCase():'';
   var hasFilter=rep2||art2||cluster2||brand2||selectedDate;
-  var fG=hasFilter?f:allRows.filter(function(r){return formatDate(r[0])===gDate;});
+  var fG=hasFilter?fBase:allRows.filter(function(r){return formatDate(r[0])===gDate;});
   // Solo filtro Brand (senza data): totale, grafici e dettaglio contano solo l'ultimo inserimento di quel brand,
   // cioè le righe del giorno più recente, invece di sommare tutti i giorni
-  if(brand2&&!rep2&&!art2&&!cluster2&&!selectedDate&&f.length){
-    var ultimo=f.map(function(r){return toISO(formatDate(r[0]));}).sort().pop();
-    fG=f.filter(function(r){return toISO(formatDate(r[0]))===ultimo;});
+  if(brand2&&!rep2&&!art2&&!cluster2&&!selectedDate&&fBase.length){
+    var ultimo=fBase.map(function(r){return toISO(formatDate(r[0]));}).sort().pop();
+    fG=fBase.filter(function(r){return toISO(formatDate(r[0]))===ultimo;});
   }
-  renderPie(fG);renderBarChart(fG);
-  updateTotalBadge(fG);
+  renderPie(fG);
+  // Totale e Dettaglio coffre: con un cluster scelto contano solo le quantità di quel cluster
+  var csi=clusterSel?rHeaders.indexOf(clusterSel):-1;
+  var fQ=csi>=0?fG.filter(function(r){return(parseFloat(r[csi])||0)>0;}):fG;
+  renderBarChart(fQ,csi);
+  updateTotalBadge(fQ,csi);
   var tb=document.getElementById('tb');
   if(!f.length){tb.innerHTML='<tr><td colspan="'+(rHeaders.filter(function(h){return!isHidden(h);}).length+1)+'" class="empty">Nessun dato trovato</td></tr>';return;}
   tb.innerHTML='';
@@ -1222,8 +1242,8 @@ function loadBorseFerme(){
     }).join('');
   });
 }
-function updateTotalBadge(filteredRows){
-  var ni=getNoteIndices();var total=0;
+function updateTotalBadge(filteredRows,clusterIdx){
+  var ni=(clusterIdx!=null&&clusterIdx>=0)?[clusterIdx]:getNoteIndices();var total=0;
   var rep=document.getElementById('r-rep')?document.getElementById('r-rep').value:'';
   var art=document.getElementById('r-art')?document.getElementById('r-art').value:'';
   var cluster=document.getElementById('r-cluster')?document.getElementById('r-cluster').value:'';
@@ -1244,6 +1264,24 @@ function contaNumero(el,a){
   var t0=performance.now(),dur=900;
   (function passo(t){var p=Math.min(1,(t-t0)/dur);p=1-Math.pow(1-p,3);el.textContent=fmtNum(Math.round(da+(a-da)*p));if(p<1)el._raf=requestAnimationFrame(passo);})(t0);
 }
+function scegliCluster(k){
+  clusterSel=(clusterSel===k)?'':k;
+  filtra();
+}
+function aggiornaSelCluster(){
+  var box=document.getElementById('col-chart');if(!box)return;
+  box.classList.toggle('ha-sel',!!clusterSel);
+  Object.keys(box._cols||{}).forEach(function(k){var el=box._cols[k];var on=k===clusterSel;el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on?'true':'false');});
+  var info=document.getElementById('col-sel-info');
+  if(info){
+    if(clusterSel){var col=getNoteColor(clusterSel);var d=noteDescMap[clusterSel]||'';
+      info.innerHTML='<span class="col-sel-chip" style="background:'+col+';color:'+getNoteFg(clusterSel)+';">'+clusterSel+(d?' · '+d:'')+'</span><button type="button" class="col-sel-x" onclick="scegliCluster(\''+clusterSel+'\')" aria-label="Mostra tutti i cluster">✕ Tutti</button>';
+      info.style.display='flex';}
+    else{info.innerHTML='';info.style.display='none';}
+  }
+  var dt=document.getElementById('dett-titolo');
+  if(dt)dt.innerHTML='Dettaglio Coffre'+(clusterSel?' <span style="color:'+coloreScritta(getNoteColor(clusterSel))+';">· '+clusterSel+'</span>':'');
+}
 function renderPie(rows){
   var box=document.getElementById('col-chart');if(!box)return;
   var ni=getNoteIndices();
@@ -1251,7 +1289,7 @@ function renderPie(rows){
   rows.forEach(function(r){ni.forEach(function(i){totals[rHeaders[i]]+=(parseFloat(r[i])||0);});});
   var keys=ni.map(function(i){return rHeaders[i];}).filter(function(k){return totals[k]>0;});
   box._cols=box._cols||{};
-  if(!keys.length){box.innerHTML='<div class="col-vuoto">Nessun dato</div>';box._cols={};return;}
+  if(!keys.length){box.innerHTML='<div class="col-vuoto">Nessun dato</div>';box._cols={};aggiornaSelCluster();return;}
   var vuoto=box.querySelector('.col-vuoto');if(vuoto)vuoto.remove();
   var max=Math.max.apply(null,keys.map(function(k){return totals[k];}));
   Object.keys(box._cols).forEach(function(k){
@@ -1263,27 +1301,30 @@ function renderPie(rows){
   keys.forEach(function(k,idx){
     var el=box._cols[k],nuovo=!el;
     if(nuovo){
-      el=document.createElement('div');el.className='col-item';
+      el=document.createElement('button');el.type='button';el.className='col-item';
       el.innerHTML='<div class="col-area"><div class="col-num">0</div><div class="col-barra"></div></div><div class="col-cod"></div>';
+      (function(kk){el.addEventListener('click',function(){scegliCluster(kk);});})(k);
       box._cols[k]=el;
     }
     if(box.children[idx]!==el)box.insertBefore(el,box.children[idx]||null);
     var col=getNoteColor(k),barra=el.querySelector('.col-barra'),cod=el.querySelector('.col-cod');
     barra.style.background='linear-gradient(180deg,'+mixHex(col,'bianco',0.35)+' 0%,'+col+' 45%,'+mixHex(col,'nero',0.18)+' 100%)';
     cod.textContent=k;cod.style.color=coloreScritta(col);
-    el.title=k+(noteDescMap[k]?' · '+noteDescMap[k]:'')+': '+fmtNum(totals[k]);
+    el.title=k+(noteDescMap[k]?' · '+noteDescMap[k]:'')+': '+fmtNum(totals[k])+(clusterSel===k?' (clic per mostrare tutti)':' (clic per filtrare)');
     var h=Math.max(6,Math.round(totals[k]/max*COL_ALTEZZA));
     if(nuovo){barra.style.height='0px';barra.style.transitionDelay=(idx*90)+'ms';requestAnimationFrame(function(){requestAnimationFrame(function(){barra.style.height=h+'px';});});}
     else{barra.style.transitionDelay='0ms';barra.style.height=h+'px';}
     contaNumero(el.querySelector('.col-num'),totals[k]);
   });
+  aggiornaSelCluster();
 }
-function renderBarChart(rows){
+function renderBarChart(rows,clusterIdx){
   try{
     var barDiv=document.getElementById('bar-chart');if(!barDiv)return;
     var artIdx=rHeaders.indexOf('Articolo');var totIdx=rHeaders.indexOf('Totale');if(artIdx<0||totIdx<0)return;
     var artTotals={};
-    rows.forEach(function(r){var cod=String(r[artIdx]||'').trim();var tot=parseFloat(r[totIdx])||0;if(!cod||tot<=0)return;artTotals[cod]=(artTotals[cod]||0)+tot;});
+    var qIdx=(clusterIdx!=null&&clusterIdx>=0)?clusterIdx:totIdx; // con un cluster scelto conta solo quello
+    rows.forEach(function(r){var cod=String(r[artIdx]||'').trim();var tot=parseFloat(r[qIdx])||0;if(!cod||tot<=0)return;artTotals[cod]=(artTotals[cod]||0)+tot;});
     var entries=Object.keys(artTotals).map(function(k){return{cod:k,tot:artTotals[k]};}).sort(function(a,b){return b.tot-a.tot;});
     if(!entries.length){barDiv.innerHTML='<div style="color:var(--text-muted);font-size:12px;text-align:center;">Nessun dato</div>';return;}
     barDiv.innerHTML=entries.map(function(e){var desc=artDescMap[e.cod]||'';var coll=artCollMap[e.cod]||'';
