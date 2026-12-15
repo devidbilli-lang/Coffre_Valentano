@@ -803,8 +803,14 @@ function filtra(){
   var brand2=document.getElementById('r-brand')?document.getElementById('r-brand').value.toLowerCase():'';
   var hasFilter=rep2||art2||cluster2||brand2||selectedDate;
   var fG=hasFilter?f:allRows.filter(function(r){return formatDate(r[0])===gDate;});
+  // Solo filtro Brand (senza data): totale, grafici e dettaglio contano solo l'ultimo inserimento di quel brand,
+  // cioè le righe del giorno più recente, invece di sommare tutti i giorni
+  if(brand2&&!rep2&&!art2&&!cluster2&&!selectedDate&&f.length){
+    var ultimo=f.map(function(r){return toISO(formatDate(r[0]));}).sort().pop();
+    fG=f.filter(function(r){return toISO(formatDate(r[0]))===ultimo;});
+  }
   renderPie(fG);renderBarChart(fG);
-  updateTotalBadge(f);
+  updateTotalBadge(fG);
   var tb=document.getElementById('tb');
   if(!f.length){tb.innerHTML='<tr><td colspan="'+(rHeaders.filter(function(h){return!isHidden(h);}).length+1)+'" class="empty">Nessun dato trovato</td></tr>';return;}
   tb.innerHTML='';
@@ -1137,8 +1143,7 @@ function updateTotalBadge(filteredRows){
   var art=document.getElementById('r-art')?document.getElementById('r-art').value:'';
   var cluster=document.getElementById('r-cluster')?document.getElementById('r-cluster').value:'';
   var brand=document.getElementById('r-brand')?document.getElementById('r-brand').value:'';
-  var hasFilter=rep||art||cluster||brand||selectedDate;
-  var rows=hasFilter?filteredRows:allRows.filter(function(r){return formatDate(r[0])===(dateList[0]||'');});
+  var rows=filteredRows; // righe già scelte da filtra(): ultimo giorno senza filtri, ultimo inserimento col solo Brand
   rows.forEach(function(r){ni.forEach(function(i){total+=(parseFloat(r[i])||0);});});
   var badge=document.getElementById('total-badge');
   if(badge)badge.textContent=total>0?fmtNum(total):'—';
