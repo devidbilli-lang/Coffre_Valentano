@@ -342,6 +342,18 @@ html[data-tema="scuro"] .db-tab.on{background:linear-gradient(135deg,var(--accen
 .btn-min-contorno:hover{border-color:#6fa3d0;color:var(--accent);}
 html[data-tema="scuro"] .btn-min-contorno{background:rgba(29,34,39,0.92);}
 html[data-tema="scuro"] .btn-min-contorno:hover{color:#8fb8dc;}
+/* occhietto sulle password */
+.pwd-wrap{position:relative;display:block;width:100%;}
+.pwd-wrap>input{width:100%;box-sizing:border-box;padding-right:44px!important;}
+.sic-login-card .pwd-wrap>input{padding-left:44px!important;} /* il testo resta centrato anche con l'occhietto */
+.pwd-occhio{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  border:0;background:none;border-radius:8px;color:var(--text-muted);cursor:pointer;padding:0;}
+.sic-login-card .pwd-wrap{margin-bottom:18px;}
+.sic-login-card .pwd-wrap>input{margin-bottom:0;}
+.sic-login-card .pwd-occhio{top:50%;}
+.pwd-occhio:hover{color:var(--accent);background:rgba(79,134,181,0.10);}
+.pwd-occhio:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.pwd-occhio[aria-pressed="true"]{color:var(--accent);}
 </style>
 </head>
 <body>
@@ -1415,7 +1427,7 @@ function sicLogin(){
     btn.disabled=false;btn.textContent='Accedi';
     if(!d.ok){err.textContent=d.error||'Errore di connessione.';err.style.display='block';return;}
     if(!d.valida){err.textContent='Password errata.';err.style.display='block';inp.value='';inp.focus();return;}
-    inp.value='';sicSalva(d);
+    inp.value='';inp.type='password';var oc=inp.parentNode.querySelector('.pwd-occhio');if(oc)oc.innerHTML=OCCHIO_APERTO;sicSalva(d);
     document.getElementById('sic-login').style.display='none';
     aggiornaRuoloUI();init();
   });
@@ -1437,6 +1449,25 @@ function cambiaTema(){
 if(window.matchMedia){var _mq=matchMedia('(prefers-color-scheme: dark)');var _seg=function(){if(temaScelto()==='auto')aggiornaTema();};
   if(_mq.addEventListener)_mq.addEventListener('change',_seg);else if(_mq.addListener)_mq.addListener(_seg);}
 aggiornaTema();
+
+// ===== Occhietto sulle password: mostra/nasconde quello che si scrive =====
+// Si aggiunge da solo a ogni campo password, anche a quelli che compaiono dopo (pannello Sicurezza).
+var OCCHIO_APERTO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+var OCCHIO_CHIUSO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function aggiungiOcchio(inp){
+  if(inp.dataset.occhio)return;inp.dataset.occhio='1';
+  var w=document.createElement('span');w.className='pwd-wrap';
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
+  var b=document.createElement('button');b.type='button';b.className='pwd-occhio';b.tabIndex=0;
+  function stato(){var vis=inp.type==='text';b.innerHTML=vis?OCCHIO_CHIUSO:OCCHIO_APERTO;b.setAttribute('aria-label',vis?'Nascondi password':'Mostra password');b.title=vis?'Nascondi password':'Mostra password';b.setAttribute('aria-pressed',vis?'true':'false');}
+  b.addEventListener('mousedown',function(e){e.preventDefault();}); // il cursore resta nel campo
+  b.addEventListener('click',function(){inp.type=inp.type==='password'?'text':'password';stato();inp.focus();});
+  stato();w.appendChild(b);
+}
+function occhiettiPassword(root){(root||document).querySelectorAll('input[type=password]').forEach(aggiungiOcchio);}
+occhiettiPassword();
+if(window.MutationObserver)new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.matches&&n.matches('input[type=password]'))aggiungiOcchio(n);else occhiettiPassword(n);});});}).observe(document.body,{childList:true,subtree:true});
+
 function sicEsci(){sicPulisci();location.reload();}
 function aggiornaRuoloUI(){document.getElementById('sic-apri').style.display=SIC.ruolo==='admin'?'':'none';document.getElementById('db-apri').style.display=SIC.ruolo==='admin'?'':'none';document.body.classList.toggle('sola-lettura',SIC.ruolo==='viewer');}
 function soloLettura(){return SIC.ruolo==='viewer';}
