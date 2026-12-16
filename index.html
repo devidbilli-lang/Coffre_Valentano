@@ -354,6 +354,16 @@ html[data-tema="scuro"] .btn-min-contorno:hover{background:#ffffff;border-color:
 .pwd-occhio:hover{color:var(--accent);background:rgba(79,134,181,0.10);}
 .pwd-occhio:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .pwd-occhio[aria-pressed="true"]{color:var(--accent);}
+/* Aggiungi selezione: data di riferimento e pulsanti brand */
+.sel-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+.sel-rif{font-size:12px;color:var(--text-muted);}
+.sel-rif b{color:var(--text);}
+.sel-brand{display:flex;gap:6px;flex-wrap:wrap;}
+.sel-b{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'Montserrat',sans-serif;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.sel-b span{font-weight:700;color:var(--text-muted);font-size:11px;}
+.sel-b:hover{border-color:#6fa3d0;}
+.sel-b.on{background:#4f86b5;border-color:#4f86b5;color:#fff;}
+.sel-b.on span{color:rgba(255,255,255,0.8);}
 </style>
 </head>
 <body>
@@ -608,6 +618,10 @@ html[data-tema="scuro"] .btn-min-contorno:hover{background:#ffffff;border-color:
     <div style="margin-bottom:12px;">
       <label style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);">Data inserimento</label>
       <input type="date" id="sel-data" style="padding:9px 12px;border:1.5px solid rgba(79,134,181,0.35);border-radius:8px;font-size:13px;font-weight:600;font-family:'Montserrat',sans-serif;width:200px;margin-left:10px;"/>
+    </div>
+    <div class="sel-barra">
+      <div id="sel-rif" class="sel-rif"></div>
+      <div id="sel-brand" class="sel-brand" role="group" aria-label="Filtra la selezione per brand"></div>
     </div>
     <div id="sel-rows-container" style="max-height:55vh;overflow-y:auto;border:1.5px solid var(--border);border-radius:10px;"></div>
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px;">
@@ -1008,11 +1022,19 @@ function toggleSelezione(){
     if(art){var cod=String(r[artIdx>=0?artIdx:3]||'');var desc=(artDescMap[cod]||'').toLowerCase();var coll2=(artCollMap[cod]||'').toLowerCase();if(desc.indexOf(art)<0&&cod.toLowerCase().indexOf(art)<0&&coll2.indexOf(art)<0)return false;}
     if(cluster){var found=false;ni.forEach(function(i){var cn=rHeaders[i].toLowerCase();var qty=parseFloat(r[i])||0;if(cn.indexOf(cluster)>=0&&qty>0)found=true;var dc=(noteDescMap[rHeaders[i]]||'').toLowerCase();if(dc.indexOf(cluster)>=0&&qty>0)found=true;});if(!found)return false;}
     if(brand){var cod2=String(r[artIdx>=0?artIdx:3]||'');var br=(artBrandMap[cod2]||'').toLowerCase();if(br.indexOf(brand)<0)return false;}
-    if(selectedDate&&formatDate(r[0])!==selectedDate)return false;
+    if(clusterSel){var csi=rHeaders.indexOf(clusterSel);if(csi<0||!(parseFloat(r[csi])>0))return false;}
     return true;
   });
-  if(!selectionRows.length){showAlert('Nessuna riga selezionata dai filtri','err');return;}
-  document.getElementById('sel-data').value=todayLocal();
+  // La selezione parte dall'ULTIMO INSERIMENTO PRIMA DI OGGI: le righe del giorno più recente prima di oggi
+  // (tra quelle che rispettano i filtri), con le loro quantità già compilate.
+  var oggi=todayLocal();
+  var prima=selectionRows.filter(function(r){var d=toISO(formatDate(r[0]));return d&&d<oggi;});
+  if(!prima.length){showAlert(selectionRows.length?'Nessun inserimento prima di oggi con questi filtri':'Nessuna riga selezionata dai filtri','err');return;}
+  var ultimoGiorno=prima.map(function(r){return toISO(formatDate(r[0]));}).sort().pop();
+  selectionRows=prima.filter(function(r){return toISO(formatDate(r[0]))===ultimoGiorno;});
+  selBrand='';
+  document.getElementById('sel-rif').innerHTML='Ultimo inserimento prima di oggi: <b>'+formatDate(selectionRows[0][0])+'</b> · '+selectionRows.length+' righe';
+  document.getElementById('sel-data').value=oggi;
   var artIdxL=rHeaders.indexOf('Articolo');var nlibIdxL=rHeaders.indexOf('Note Libere');
   var container=document.getElementById('sel-rows-container');container.innerHTML='';
   selectionRows.forEach(function(r,idx){
@@ -1046,9 +1068,31 @@ function toggleSelezione(){
     nlibInp.value=(nlibIdxL>=0&&r[nlibIdxL])?String(r[nlibIdxL]):'';
     nlibInp.style.cssText='width:100%;padding:6px 8px;border:1.5px solid rgba(79,134,181,0.35);border-radius:8px;font-size:12px;font-weight:600;font-family:Montserrat,sans-serif;';
     nlibWrap.appendChild(nlibLbl);nlibWrap.appendChild(nlibInp);
+    row.dataset.brand=artBrandMap[artVal]||'';
     row.appendChild(chk);row.appendChild(nomeEl);row.appendChild(artDiv);row.appendChild(noteDiv);row.appendChild(nlibWrap);container.appendChild(row);
   });
+  disegnaBrandSelezione();
   document.getElementById('sel-overlay').classList.add('open');
+}
+// Pulsanti brand nella finestra Aggiungi selezione: mostrano solo le righe di quel brand (si salvano solo quelle)
+var selBrand='';
+function disegnaBrandSelezione(){
+  var conta={};selectionRows.forEach(function(r){var a=String(r[rHeaders.indexOf('Articolo')]||'');var b=artBrandMap[a]||'—';conta[b]=(conta[b]||0)+1;});
+  var brands=Object.keys(conta).sort();
+  var box=document.getElementById('sel-brand');box.innerHTML='';
+  [''].concat(brands).forEach(function(b){
+    var bt=document.createElement('button');bt.type='button';bt.className='sel-b'+(selBrand===b?' on':'');
+    bt.setAttribute('aria-pressed',selBrand===b?'true':'false');
+    bt.innerHTML=sicEsc(b===''?'Tutti':b)+' <span>'+(b===''?selectionRows.length:conta[b])+'</span>';
+    bt.addEventListener('click',function(){filtraBrandSelezione(b);});
+    box.appendChild(bt);
+  });
+}
+function filtraBrandSelezione(b){
+  selBrand=b;
+  selectionRows.forEach(function(r,idx){var row=document.getElementById('selrow-'+idx);if(!row)return;
+    var ok=!b||(row.dataset.brand||'—')===b;row.style.display=ok?'flex':'none';});
+  disegnaBrandSelezione();
 }
 function closeSelezione(){document.getElementById('sel-overlay').classList.remove('open');}
 function salvaSelzione(){
@@ -1058,6 +1102,7 @@ function salvaSelzione(){
   var ni=getNoteIndices();var artIdxL=rHeaders.indexOf('Articolo');var toSave=[];
   selectionRows.forEach(function(r,idx){
     var chk=document.getElementById('selchk-'+idx);if(!chk||!chk.checked)return;
+    var rowEl=document.getElementById('selrow-'+idx);if(rowEl&&rowEl.style.display==='none')return; // nascosta dal filtro brand
     var nome=document.getElementById('selnome-'+idx).value.trim();
     var artVal=artIdxL>=0?String(r[artIdxL]||''):'';
     var noteEntries=[];
